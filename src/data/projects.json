@@ -1,0 +1,39 @@
+[
+  {
+    "title": "mini-oapl",
+    "year": "2026",
+    "href": "/research/off-policy-advantage-estimation/",
+    "description": "from-scratch implementation of off-policy advantage-based policy optimization for verifiable math reasoning on a single gpu.",
+    "links": [
+      { "label": "write-up", "href": "/research/off-policy-advantage-estimation/" },
+      { "label": "code", "href": "https://github.com/example/mini-oapl" }
+    ]
+  },
+  {
+    "title": "linear maps",
+    "year": "2026",
+    "href": "/playground/",
+    "description": "small browser visualizer for 2x2 linear transformations, deformed unit circles, and real vs. complex eigenspaces.",
+    "links": [
+      { "label": "live demo", "href": "/playground/" }
+    ]
+  },
+  {
+    "title": "fieldnotes",
+    "year": "2025",
+    "href": "https://github.com/example/fieldnotes",
+    "description": "lightweight local-first markdown notebook with instant full-text search and katex math rendering.",
+    "links": [
+      { "label": "github", "href": "https://github.com/example/fieldnotes" }
+    ]
+  },
+  {
+    "title": "birdlog",
+    "year": "2025",
+    "href": "https://github.com/example/birdlog",
+    "description": "command-line utility to tag, resize, and archive field birding photographs with location metadata.",
+    "links": [
+      { "label": "github", "href": "https://github.com/example/birdlog" }
+    ]
+  }
+]

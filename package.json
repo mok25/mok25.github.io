@@ -1,0 +1,11 @@
+{
+  "name": "personal-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimalist personal website with random photo rotation and Markdown/KaTeX static generation.",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node dev.mjs"
+  }
+}
