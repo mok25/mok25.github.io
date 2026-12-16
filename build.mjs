@@ -479,11 +479,6 @@ ${items}
 }
 
 function buildLibraryPage(site, bookshelf) {
-  const ytdBooks = getYearlyBooks(new Date());
-  const monthsFallback = ytdBooks.months
-    .map((m) => `<span>${m.label}: <strong>${m.count}</strong></span>`)
-    .join("");
-
   const groupsHtml = bookshelf.groups
     .map((group) => {
       const items = group.books
@@ -510,27 +505,7 @@ ${items}
     <h1 class="page-title">library</h1>
     <p class="page-intro">${escapeHtml(bookshelf.intro)}</p>
 
-    <div class="reading-tracker">
-      <div class="reading-tracker-headline" id="books-ytd-headline">${ytdBooks.total} ${ytdBooks.total === 1 ? "book" : "books"} read so far in ${ytdBooks.year}</div>
-      <div class="reading-months" id="books-ytd-months">${monthsFallback}</div>
-    </div>
-
-${groupsHtml}
-
-    <script type="module">
-      import { getYearlyBooks } from "${withBase("/assets/stats.js")}";
-      const data = getYearlyBooks(new Date());
-      const headline = document.getElementById("books-ytd-headline");
-      const monthsEl = document.getElementById("books-ytd-months");
-      if (headline) {
-        headline.textContent = data.total + (data.total === 1 ? " book" : " books") + " read so far in " + data.year;
-      }
-      if (monthsEl) {
-        monthsEl.innerHTML = data.months
-          .map((m) => "<span>" + m.label + ": <strong>" + m.count + "</strong></span>")
-          .join("");
-      }
-    </script>`;
+${groupsHtml}`;
 
   writePage(
     "library/index.html",
