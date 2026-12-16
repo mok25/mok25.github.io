@@ -1,64 +1,27 @@
 {
-  "intro": "a partial list of books that stuck with me. ★ marks favorites.",
+  "intro": "A few of my favorite books.",
   "groups": [
     {
-      "name": "math & computer science",
+      "name": "favorite books",
       "books": [
         {
-          "title": "Linear Algebra Done Right",
-          "author": "Sheldon Axler",
-          "favorite": true,
-          "note": "determinant-free proofs make the geometry of operators much clearer."
+          "title": "Steppenwolf",
+          "author": "Hermann Hesse",
+          "favorite": false
         },
         {
-          "title": "Information Theory, Inference, and Learning Algorithms",
-          "author": "David MacKay",
-          "favorite": true,
-          "note": "unmatched intuition across coding theory, bayesian inference, and neural nets."
-        },
-        {
-          "title": "Designing Data-Intensive Applications",
-          "author": "Martin Kleppmann",
-          "favorite": false,
-          "note": "still the clearest map of modern distributed storage."
-        }
-      ]
-    },
-    {
-      "name": "nonfiction & essays",
-      "books": [
-        {
-          "title": "The Making of the Atomic Bomb",
-          "author": "Richard Rhodes",
-          "favorite": true,
-          "note": "reads like a history of twentieth-century physics and human ambition."
-        },
-        {
-          "title": "Seeing Like a State",
-          "author": "James C. Scott",
-          "favorite": false,
-          "note": "why legibility and top-down optimization quietly erase local knowledge."
-        },
-        {
-          "title": "The Peregrine",
-          "author": "J. A. Baker",
-          "favorite": true,
-          "note": "obsessive, lyrical field notes on watching hawks through an english winter."
-        }
-      ]
-    },
-    {
-      "name": "fiction",
-      "books": [
-        {
-          "title": "Invisible Cities",
+          "title": "If on a Winter's Night a Traveler",
           "author": "Italo Calvino",
-          "favorite": true,
-          "note": "short enough to finish in an afternoon, dense enough to re-read every year."
+          "favorite": false
         },
         {
-          "title": "Stories of Your Life and Others",
-          "author": "Ted Chiang",
+          "title": "The Idiot",
+          "author": "Elif Batuman",
+          "favorite": false
+        },
+        {
+          "title": "Empire of Pain",
+          "author": "Patrick Radden Keefe",
           "favorite": false
         }
       ]
