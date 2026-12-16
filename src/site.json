@@ -3,19 +3,14 @@
   "greeting": "Hi! I'm Max",
   "title": "Hi! I'm Max",
   "description": "Personal website of Max — quant trader at SIG, Cornell math & CS.",
-  "email": "max@example.com",
-  "emailDisplay": "max [at] example.com",
+  "email": "mok25@cornell.edu",
+  "emailDisplay": "mok25 [at] cornell.edu",
   "bioParagraphs": [
     "For the past two years, I've worked as a quant trader at <a href=\"https://sig.com\" target=\"_blank\" rel=\"noopener\">SIG</a> where I solve problems across varying timescales, from $\\mathcal{O}(s)$ trading decisions to $\\mathcal{O}(\\text{days})$ modeling questions. I primarily trade U.S. equity options, most excitingly semiconductor stocks.",
     "I graduated from <a href=\"https://www.cornell.edu\" target=\"_blank\" rel=\"noopener\">Cornell</a> in December 2024 with a Bachelor of Arts (BA) in mathematics and computer science with a 3.98 GPA.",
     "I enjoy <span class=\"photo-hover-wrap\"><a href=\"/running/\" class=\"photo-hover-link\">running</a><span class=\"photo-hover-card\" aria-hidden=\"true\"><img src=\"/assets/runpic.jpg\" alt=\"\" loading=\"eager\"></span></span> and <a href=\"/library/\" class=\"stat-tooltip\" data-ytd-books-tip data-tooltip=\"{{YTD_BOOKS_TIP}}\">reading</a> in my free time."
   ],
   "navLinks": [
-    { "label": "scratchpad", "href": "/scratchpad/" },
-    { "label": "research & code", "href": "/research/" },
-    { "label": "essays", "href": "/essays/" },
-    { "label": "builds", "href": "/builds/" },
-    { "label": "library", "href": "/library/" },
-    { "label": "linear maps", "href": "/playground/" }
+    { "label": "scratchpad", "href": "/scratchpad/" }
   ]
 }
