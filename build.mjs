@@ -64,6 +64,18 @@ function parseFrontmatter(raw) {
   return { meta, body: match[2] };
 }
 
+function slugifyHeading(text) {
+  return text
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/\$[^$]+\$/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
+}
+
 function renderMarkdown(md) {
   const tokens = [];
   const hold = (html) => {
@@ -79,8 +91,8 @@ function renderMarkdown(md) {
     return `\n\n${hold(`<pre><code${cls}>${escapeHtml(code.replace(/\n$/, ""))}</code></pre>`)}\n\n`;
   });
 
-  text = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, expr) => {
-    return `\n\n${hold(`<div class="math-display">$$${escapeHtml(expr.trim())}$$</div>`)}\n\n`;
+  text = text.replace(/^([ \t]*)\$\$([\s\S]*?)\$\$/gm, (_, indent, expr) => {
+    return `${indent}${hold(`<div class="math-display">$$${escapeHtml(expr.trim())}$$</div>`)}`;
   });
 
   const formatInline = (input) => {
@@ -92,6 +104,7 @@ function renderMarkdown(md) {
     };
 
     let s = input;
+    s = s.replace(/\u0000TOK(\d+)\u0000/g, (m) => holdInline(m));
     s = s.replace(/`([^`]+)`/g, (_, code) => holdInline(`<code>${escapeHtml(code)}</code>`));
     s = s.replace(/(?<!\\)\$([^$\n]+?)\$/g, (_, expr) =>
       holdInline(`<span class="math-inline">$${escapeHtml(expr)}$</span>`)
@@ -109,11 +122,22 @@ function renderMarkdown(md) {
     });
     s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-    s = s.replace(/_([^_]+)_/g, "<em>$1</em>");
+    s = s.replace(/(^|[^\w])_([^_]+)_(?=[^\w]|$)/g, "$1<em>$2</em>");
 
     s = s.replace(/\u0001INL(\d+)\u0001/g, (_, idx) => inlineTokens[Number(idx)]);
     return s;
   };
+
+  const splitTableRow = (row) =>
+    row
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((cell) => cell.trim());
+
+  const isTableSeparator = (line) =>
+    /^\s*\|?(\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?\s*$/.test(line);
 
   const lines = text.split("\n");
   const blocks = [];
@@ -138,9 +162,28 @@ function renderMarkdown(md) {
 
     const headingMatch = line.match(/^(#{1,4})\s+(.*)$/);
     if (headingMatch) {
-      const level = Math.min(headingMatch[1].length + 1, 4);
-      blocks.push(`<h${level}>${formatInline(headingMatch[2].trim())}</h${level}>`);
+      const level = Math.max(2, Math.min(headingMatch[1].length, 4));
+      const rawTitle = headingMatch[2].trim();
+      const id = slugifyHeading(rawTitle);
+      const idAttr = id ? ` id="${escapeHtml(id)}"` : "";
+      blocks.push(`<h${level}${idAttr}>${formatInline(rawTitle)}</h${level}>`);
       i++;
+      continue;
+    }
+
+    if (line.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+      const headers = splitTableRow(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim() !== "" && lines[i].includes("|")) {
+        rows.push(splitTableRow(lines[i]));
+        i++;
+      }
+      const thead = `<thead><tr>${headers.map((h) => `<th>${formatInline(h)}</th>`).join("")}</tr></thead>`;
+      const tbody = `<tbody>${rows
+        .map((r) => `<tr>${r.map((c) => `<td>${formatInline(c)}</td>`).join("")}</tr>`)
+        .join("")}</tbody>`;
+      blocks.push(`<div class="table-wrap"><table>${thead}${tbody}</table></div>`);
       continue;
     }
 
@@ -154,23 +197,64 @@ function renderMarkdown(md) {
       continue;
     }
 
-    if (/^[-*]\s+/.test(line)) {
+    const isUnordered = /^[-*]\s+/.test(line);
+    const isOrdered = /^\d+\.\s+/.test(line);
+    if (isUnordered || isOrdered) {
+      const tag = isOrdered ? "ol" : "ul";
+      const itemRe = isOrdered ? /^\d+\.\s+(.*)$/ : /^[-*]\s+(.*)$/;
       const items = [];
-      while (i < lines.length && /^[-*]\s+/.test(lines[i])) {
-        items.push(`<li>${formatInline(lines[i].replace(/^[-*]\s+/, ""))}</li>`);
-        i++;
-      }
-      blocks.push(`<ul>${items.join("")}</ul>`);
-      continue;
-    }
 
-    if (/^\d+\.\s+/.test(line)) {
-      const items = [];
-      while (i < lines.length && /^\d+\.\s+/.test(lines[i])) {
-        items.push(`<li>${formatInline(lines[i].replace(/^\d+\.\s+/, ""))}</li>`);
+      while (i < lines.length) {
+        const match = lines[i].match(itemRe);
+        if (!match) break;
+        const firstLine = match[1];
         i++;
+        const parts = [formatInline(firstLine)];
+        const subBullets = [];
+
+        const flushSubs = () => {
+          if (subBullets.length) {
+            parts.push(`<ul>${subBullets.map((sb) => `<li>${formatInline(sb)}</li>`).join("")}</ul>`);
+            subBullets.length = 0;
+          }
+        };
+
+        while (i < lines.length) {
+          const cur = lines[i];
+          if (cur.trim() === "") {
+            // Look ahead: keep list going if next non-blank line is another item in the same list or indented continuation
+            let look = i + 1;
+            while (look < lines.length && lines[look].trim() === "") look++;
+            if (look < lines.length && (/^[ \t]+/.test(lines[look]) || itemRe.test(lines[look]))) {
+              i = look;
+              if (itemRe.test(lines[i])) break;
+              continue;
+            }
+            break;
+          }
+          if (/^[ \t]+[-*]\s+/.test(cur)) {
+            subBullets.push(cur.replace(/^[ \t]+[-*]\s+/, ""));
+            i++;
+            continue;
+          }
+          if (/^[ \t]+/.test(cur)) {
+            flushSubs();
+            const trimmed = cur.trim();
+            if (/^\u0000TOK\d+\u0000$/.test(trimmed)) {
+              parts.push(trimmed);
+            } else {
+              parts.push(`<p>${formatInline(trimmed)}</p>`);
+            }
+            i++;
+            continue;
+          }
+          break;
+        }
+        flushSubs();
+        items.push(`<li>${parts.join("")}</li>`);
       }
-      blocks.push(`<ol>${items.join("")}</ol>`);
+
+      blocks.push(`<${tag}>${items.join("")}</${tag}>`);
       continue;
     }
 
@@ -182,7 +266,8 @@ function renderMarkdown(md) {
       !/^(#{1,4})\s+/.test(lines[i]) &&
       !lines[i].startsWith(">") &&
       !/^[-*]\s+/.test(lines[i]) &&
-      !/^\d+\.\s+/.test(lines[i])
+      !/^\d+\.\s+/.test(lines[i]) &&
+      !(lines[i].includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
     ) {
       paraLines.push(lines[i].trim());
       i++;
