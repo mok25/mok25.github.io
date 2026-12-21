@@ -31,7 +31,7 @@ where $r(x, y)$ is a scalar reward (for verifiable math, $r(x, y) \in \{0, 1\}$)
 
 ### From KL-Regularized RL to a Closed-Form Identity
 
-This objective has a well-known closed-form optimal policy (the Boltzmann / Gibbs policy):
+This objective has a well-known closed-form optimal policy (the **Boltzmann / Gibbs policy**):
 
 $$\pi^\star(y \mid x) = \frac{1}{Z(x)} \, \pi_{\text{vllm}}(y \mid x) \exp\!\left(\frac{r(x, y)}{\beta}\right)$$
 
@@ -39,7 +39,35 @@ where the normalizing partition function is:
 
 $$Z(x) = \sum_{y} \pi_{\text{vllm}}(y \mid x) \exp\!\left(\frac{r(x, y)}{\beta}\right) = \mathbb{E}_{y \sim \pi_{\text{vllm}}(\cdot \mid x)}\!\left[\exp\!\left(\frac{r(x, y)}{\beta}\right)\right]$$
 
-Define the **soft optimal value function** as $V^\star(x) \equiv \beta \ln Z(x)$:
+#### Why is the Boltzmann / Gibbs policy actually optimal?
+
+We can prove **global** optimality in three lines without even invoking second derivatives, by rewriting the objective as a single KL divergence against $\pi^\star$.
+
+Write the objective $J(\pi)$ for a fixed prompt $x$ explicitly as a sum over completions $y$:
+
+$$J(\pi) = \sum_{y} \pi(y \mid x)\, r(x, y) - \beta \sum_{y} \pi(y \mid x) \ln \frac{\pi(y \mid x)}{\pi_{\text{vllm}}(y \mid x)}$$
+
+Factor out $-\beta$ and fold $r(x, y) = \beta \ln \exp\!\big(r(x, y)/\beta\big)$ inside the logarithm:
+
+$$J(\pi) = -\beta \sum_{y} \pi(y \mid x) \ln \frac{\pi(y \mid x)}{\pi_{\text{vllm}}(y \mid x) \exp\!\left(\frac{r(x, y)}{\beta}\right)}$$
+
+Now substitute the definition $\pi_{\text{vllm}}(y \mid x)\exp\!\big(r(x, y)/\beta\big) = Z(x)\,\pi^\star(y \mid x)$ and split $\ln\!\big(\frac{\pi}{Z\pi^\star}\big) = \ln\!\big(\frac{\pi}{\pi^\star}\big) - \ln Z(x)$:
+
+$$J(\pi) = \beta \ln Z(x) \underbrace{\sum_{y} \pi(y \mid x)}_{=\,1} - \beta \sum_{y} \pi(y \mid x) \ln \frac{\pi(y \mid x)}{\pi^\star(y \mid x)} = \beta \ln Z(x) - \beta \, D_{\mathrm{KL}}\!\Big(\pi(\cdot \mid x) \,\Big\|\, \pi^\star(\cdot \mid x)\Big)$$
+
+Look at the two terms on the right-hand side:
+- **$\beta \ln Z(x)$ does not depend on $\pi$** at all—it is a fixed constant for prompt $x$.
+- By **Gibbs' inequality**, $D_{\mathrm{KL}}(\pi \,\|\, \pi^\star) \ge 0$, with equality **if and only if** $\pi(y \mid x) = \pi^\star(y \mid x)$ for every completion $y$.
+
+Since $\beta > 0$, maximizing $J(\pi)$ is identically equivalent to minimizing $D_{\mathrm{KL}}(\pi \,\|\, \pi^\star)$ down to `0`. This immediately gives us two results for free:
+1. The Boltzmann / Gibbs distribution $\pi^\star$ is the **unique global maximizer** of the KL-regularized RL objective. *(Equivalently, setting the derivative of the Lagrangian $J(\pi) - \lambda(\sum_y \pi(y \mid x) - 1)$ with respect to each $\pi(y \mid x)$ to zero yields $r(x, y) - \beta\big(\ln\frac{\pi(y \mid x)}{\pi_{\text{vllm}}(y \mid x)} + 1\big) - \lambda = 0$, which solves directly to $\pi(y \mid x) \propto \pi_{\text{vllm}}(y \mid x)\exp(r(x, y)/\beta)$.)*
+2. Plugging $\pi = \pi^\star$ back into $J(\pi)$ shows that $\beta \ln Z(x)$ is not an arbitrary definition—it is literally the **optimal value** $V^\star(x) \equiv \max_\pi J(\pi) = J(\pi^\star)$!
+
+Intuitively, each unit of extra reward buys an exponential tilt $e^{r(x, y)/\beta}$ relative to the prior $\pi_{\text{vllm}}$, while the KL penalty resists collapsing all probability mass onto a single sequence (because $\ln \pi$ grows steeply negative when shifting far from $\pi_{\text{vllm}}$). As $\beta \to 0^+$, the exponential sharpens onto the argmax reward; as $\beta \to \infty$, $\pi^\star$ stays pinned to $\pi_{\text{vllm}}$.
+
+#### The Soft Optimal Value and Advantage Identity
+
+From the proof above, the **soft optimal value function** is $V^\star(x) = J(\pi^\star) = \beta \ln Z(x)$:
 
 $$V^\star(x) = \beta \ln \mathbb{E}_{y \sim \pi_{\text{vllm}}(\cdot \mid x)}\!\left[\exp\!\left(\frac{r(x, y)}{\beta}\right)\right]$$
 

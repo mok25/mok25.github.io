@@ -505,6 +505,15 @@ a:hover {
   margin-bottom: 0.5rem;
 }
 
+.prose h4 {
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--heading);
+  margin: 1.35rem 0 0.45rem;
+  line-height: 1.35;
+}
+
 .prose p {
   margin-bottom: 1.15rem;
 }
