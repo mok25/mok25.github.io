@@ -573,7 +573,7 @@ function buildLibraryPage(site, bookshelf) {
         .join("\n");
 
       return `    <section class="book-group">
-      <h2 class="book-group-title">${escapeHtml(group.name)}</h2>
+      <h1 class="page-title">${escapeHtml(group.name)}</h1>
       <ul class="book-list">
 ${items}
       </ul>
@@ -590,8 +590,8 @@ ${groupsHtml}
   writePage(
     "library/index.html",
     renderLayout({
-      title: `library — ${site.name}`,
-      description: `books read and recommended by ${site.name}`,
+      title: `favorite books — ${site.name}`,
+      description: `favorite books of ${site.name}`,
       bodyHtml,
     })
   );
