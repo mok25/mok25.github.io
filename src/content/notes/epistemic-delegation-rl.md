@@ -4,10 +4,6 @@ date: 2026-12-27
 summary: Extending LLM routing to a 3-action epistemic game (Direct / ASK_B / IDK) and comparing failure-aware token billing against xRouter success-gated rewards under PopQA OOD transfer.
 ---
 
-*Focused Research Write-Up (3-Action Epistemic Routing & Failure-Aware Cost-Penalty Design). Code & reproducible figures in `src/delegation/`, `modal_delegation.py`, and `scripts/generate_paper_figures.py`.*
-
----
-
 ## Abstract
 
 Existing LLM routing frameworks—both external routers (*FrugalGPT*, *Hybrid LLM*, *AutoMix*, *RouteLLM*) and end-to-end RL routers (*Router-R1*, Salesforce AI Research's *xRouter*)—formulate routing as a **two-way** decision between answering locally and escalating to a larger partner under `0/1` accuracy. This leaves two practical gaps: (1) when *neither* model knows the answer, 2-way routers must choose between local hallucination and a wasted escalation; and (2) multiplicative success-gated cost rewards such as xRouter's $R_{\text{binary}} \times (K - \lambda C)$ leave failed calls unbilled, ignoring the fact that reasoning partners often generate 2×–5× more tokens on hard incorrect answers than on concise successes.
