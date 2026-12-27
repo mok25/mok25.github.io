@@ -5,10 +5,11 @@
   "description": "Personal website of Max — quant trader at SIG, Cornell math & CS.",
   "email": "mok25@cornell.edu",
   "emailDisplay": "mok25 [at] cornell.edu",
+  "xUrl": "https://x.com/maxk0ster",
   "bioParagraphs": [
     "For the past two years, I've worked as a quant trader at <a href=\"https://sig.com\" target=\"_blank\" rel=\"noopener\">SIG</a> where I solve problems across varying timescales, from $\\mathcal{O}(s)$ trading decisions to $\\mathcal{O}(\\text{days})$ modeling questions. I primarily trade U.S. equity options, most excitingly semiconductor stocks.",
     "I graduated from <a href=\"https://www.cornell.edu\" target=\"_blank\" rel=\"noopener\">Cornell</a> in December 2024 with a Bachelor of Arts (BA) in mathematics and computer science with a 3.98 GPA.",
-    "I enjoy <span class=\"photo-hover-wrap\"><a href=\"/running/\" class=\"photo-hover-link\">running</a><span class=\"photo-hover-card\" aria-hidden=\"true\"><img src=\"/assets/runpic.jpg\" alt=\"\" loading=\"eager\"></span></span> and <a href=\"/library/\" class=\"stat-tooltip\" data-ytd-books-tip data-tooltip=\"{{YTD_BOOKS_TIP}}\">reading</a> in my free time."
+    "I enjoy <span class=\"photo-hover-wrap\"><a href=\"https://www.strava.com/athletes/137569273\" target=\"_blank\" rel=\"noopener\" class=\"photo-hover-link\">running</a><span class=\"photo-hover-card\" aria-hidden=\"true\"><img src=\"/assets/runpic.jpg\" alt=\"\" loading=\"eager\"></span></span> and <a href=\"/library/\">reading</a> in my free time."
   ],
   "navLinks": [
     { "label": "scratchpad", "href": "/scratchpad/" }

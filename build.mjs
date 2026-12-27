@@ -291,9 +291,13 @@ function renderHeader(site, { isHome = false } = {}) {
     ? `<h1 class="site-brand">${escapeHtml(site.greeting || site.name)}</h1>`
     : `<a class="site-brand" href="${withBase("/")}">${escapeHtml(site.greeting || site.name)}</a>`;
 
+  const xLink = site.xUrl
+    ? `\n        <a href="${escapeHtml(site.xUrl)}" target="_blank" rel="noopener" title="X (@maxk0ster)">x</a>`
+    : "";
+
   return `    <header class="site-header">
       ${brandHtml}
-      <div class="header-actions">
+      <div class="header-actions">${xLink}
         <a href="mailto:${escapeHtml(site.email)}" data-copy-email="${escapeHtml(site.email)}" title="click to copy email">email</a>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
       </div>
@@ -414,14 +418,9 @@ function writePage(relOutPath, html) {
 }
 
 function buildHome(site) {
-  const now = new Date();
-  const ytdBooks = getYearlyBooks(now);
-  const booksTip = `${ytdBooks.total} ${ytdBooks.total === 1 ? "book" : "books"} read in ${ytdBooks.year}`;
-
   const rewrittenBio = site.bioParagraphs
     .map((p) =>
       `<p>${p
-        .replaceAll("{{YTD_BOOKS_TIP}}", escapeHtml(booksTip))
         .replaceAll('href="/', `href="${withBase("/")}`)
         .replaceAll('src="/', `src="${withBase("/")}`)}</p>`
     )
@@ -441,16 +440,7 @@ function buildHome(site) {
       <nav class="home-nav">
 ${navHtml}
       </nav>
-    </section>
-
-    <script type="module">
-      import { getYearlyBooks } from "${withBase("/assets/stats.js")}";
-      const books = getYearlyBooks(new Date());
-      const booksTip = books.total + (books.total === 1 ? " book" : " books") + " read in " + books.year;
-      document.querySelectorAll("[data-ytd-books-tip]").forEach((el) => {
-        el.setAttribute("data-tooltip", booksTip);
-      });
-    </script>`;
+    </section>`;
 
   writePage(
     "index.html",
@@ -592,11 +582,10 @@ ${items}
     .join("\n\n");
 
   const bodyHtml = `${renderHeader(site)}
-    <div class="breadcrumb"><a href="${withBase("/")}">home</a> / library</div>
-    <h1 class="page-title">library</h1>
-    <p class="page-intro">${escapeHtml(bookshelf.intro)}</p>
-
-${groupsHtml}`;
+${groupsHtml}
+    <div class="back-footer">
+      <a href="${withBase("/")}">&larr; back home</a>
+    </div>`;
 
   writePage(
     "library/index.html",
@@ -1020,7 +1009,6 @@ export function build() {
   });
   buildProjectsPage(site, projects);
   buildLibraryPage(site, bookshelf);
-  buildRunningPage(site);
   buildPlaygroundPage(site);
   build404(site);
 
