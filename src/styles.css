@@ -53,6 +53,7 @@ body {
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.72;
+  overflow-x: clip;
   transition: background-color 180ms ease, color 180ms ease;
 }
 
@@ -593,9 +594,14 @@ a:hover {
 }
 
 .prose .table-wrap {
-  width: 100%;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  min-width: 100%;
+  max-width: min(1160px, calc(100vw - 2.5rem));
   overflow-x: auto;
-  margin: 1.4rem 0;
+  margin: 1.5rem 0;
   border: 1px solid var(--border);
   border-radius: 6px;
   background-color: var(--card);
@@ -604,27 +610,50 @@ a:hover {
 .prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
-  line-height: 1.5;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
 
 .prose th,
 .prose td {
   text-align: left;
   vertical-align: top;
-  padding: 0.6rem 0.72rem;
+  padding: 0.48rem 0.56rem;
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.prose th.align-center,
+.prose td.align-center {
+  text-align: center;
+}
+
+.prose th.align-right,
+.prose td.align-right {
+  text-align: right;
 }
 
 .prose thead th {
   background-color: var(--surface);
   color: var(--heading);
   font-weight: 600;
-  white-space: nowrap;
+  vertical-align: bottom;
 }
 
 .prose tbody tr:last-child td {
   border-bottom: none;
+}
+
+.prose td code,
+.prose th code {
+  font-size: 0.9em;
+  padding: 0.08em 0.25em;
+}
+
+@media (max-width: 600px) {
+  .prose .table-wrap {
+    max-width: calc(100vw - 1.5rem);
+  }
 }
 
 .back-footer {

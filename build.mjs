@@ -173,15 +173,21 @@ function renderMarkdown(md) {
 
     if (line.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
       const headers = splitTableRow(line);
+      const alignments = splitTableRow(lines[i + 1]).map((cell) => {
+        if (cell.startsWith(":") && cell.endsWith(":")) return "align-center";
+        if (cell.endsWith(":")) return "align-right";
+        return "";
+      });
       i += 2;
       const rows = [];
       while (i < lines.length && lines[i].trim() !== "" && lines[i].includes("|")) {
         rows.push(splitTableRow(lines[i]));
         i++;
       }
-      const thead = `<thead><tr>${headers.map((h) => `<th>${formatInline(h)}</th>`).join("")}</tr></thead>`;
+      const clsAttr = (idx) => (alignments[idx] ? ` class="${alignments[idx]}"` : "");
+      const thead = `<thead><tr>${headers.map((h, idx) => `<th${clsAttr(idx)}>${formatInline(h)}</th>`).join("")}</tr></thead>`;
       const tbody = `<tbody>${rows
-        .map((r) => `<tr>${r.map((c) => `<td>${formatInline(c)}</td>`).join("")}</tr>`)
+        .map((r) => `<tr>${r.map((c, idx) => `<td${clsAttr(idx)}>${formatInline(c)}</td>`).join("")}</tr>`)
         .join("")}</tbody>`;
       blocks.push(`<div class="table-wrap"><table>${thead}${tbody}</table></div>`);
       continue;
